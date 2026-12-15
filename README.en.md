@@ -48,7 +48,7 @@ The server links to the WhatsApp account that scans the QR code.
   information. The server watches for new messages itself (`--wait`) and wakes
   the assistant when you write. Waiting costs no tokens.
 - **Voice notes transcribed right on your computer.** Nothing leaves it. The
-  model is downloaded once (about 510 MB), when you agree to it.
+  model is downloaded once (about 660 MB), when you agree to it.
 - **Changing the settings without a new conversation:** after editing
   `config.json` the assistant calls `wa_reload_config` and the server loads it
   right away.

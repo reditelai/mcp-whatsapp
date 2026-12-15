@@ -338,7 +338,7 @@ to je**, bez technických názvů. Třeba:
 > rozumí řeči, a hlasovky pak přepisuju přímo u tebe, nikam je neposílám.
 > K čemu to je: můžeš mi z telefonu diktovat místo psaní, hlasovky od
 > ostatních ti shrnu v přehledu a najdu v nich, co hledáš. Jména občas
-> zkomolí, ta si u tebe ověřím. Stáhne se jednou, asi 510 MB. Chceš?"
+> zkomolí, ta si u tebe ověřím. Stáhne se jednou, asi 660 MB. Chceš?"
 
 1. Na co se ho ptáš, je jen stažení. Když se zeptá na víc: na disku to zabere
    asi 700 MB a při přepisu si počítač na chvíli vezme 1 až 1,5 GB paměti.

@@ -286,9 +286,12 @@ konverzace), takže kontrolu „přišlo něco?" nedělá model, ale server.
   hotové binárky pro všech šest cílů. Server engine spouští jako podproces,
   sám zůstává v čistém Go.
 - **Instalace na souhlas uživatele:** `wa_transcription_setup` stáhne engine
-  (asi 20 MB) a model (487 MB) z releasů sherpa-onnx, **ověří SHA-256**
-  (připnuté v kódu) a rozbalí jen potřebné soubory do `stt/` v datové složce
-  (asi 700 MB). Stav a průběh ve `wa_status`, `transcription`.
+  (asi 20 MB) z releasu sherpa-onnx a čtyři soubory modelu (640 MB)
+  z pevného commitu na Hugging Face, **ověří SHA-256** (připnuté v kódu)
+  a uloží jen potřebné soubory do `stt/` v datové složce (asi 700 MB).
+  Model ne z GitHub releasu `asr-models`: ten sherpa-onnx přepisuje na místě
+  (14. 12. 2026 nový encoder, nové instalace padaly na kontrolním součtu).
+  Novější model = vědomá změna commitu a součtů v nové verzi. Stav a průběh ve `wa_status`, `transcription`.
 - **Opus se dekóduje v Go** (`pion/opus`), bez ffmpeg: 16 kHz mono WAV.
 - **Dlouhé hlasovky se dělí** v nejtišších místech na úseky do 25 s. Dvě
   minuty vcelku dopadly znatelně hůř a vzaly 2 GB paměti; po úsecích bez

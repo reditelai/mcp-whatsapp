@@ -59,11 +59,24 @@ const (
 	modelName  = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"
 )
 
-var model = asset{"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/" + modelName + ".tar.bz2",
-	"5793d0fd397c5778d2cf2126994d58e9d56b1be7c04d13c7a15bb1b4eafb16bf"}
+// The model comes file by file from a fixed Hugging Face commit, not from the
+// sherpa-onnx "asr-models" GitHub release: upstream replaces that archive in
+// place (14. 12. 2026 a re-exported encoder broke every new install with a
+// checksum mismatch). A commit never changes, so the checksums below stay
+// valid until we move to a newer model on purpose. Checked 15. 12. 2026
+// with engine 1.13.8.
+const (
+	modelRevision = "47ae16ffe8296c615b38407145d645adf5f9e8c0"
+	modelBase     = "https://huggingface.co/csukuangfj/" + modelName + "/resolve/" + modelRevision + "/"
+)
 
-// modelFiles are the files the engine needs from the model archive.
-var modelFiles = []string{"encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt"}
+// modelFiles are the files the engine needs, with their SHA-256.
+var modelFiles = []asset{
+	{"encoder.int8.onnx", "269c3819b33395c9a85b68afa6378d76cb52ccb2f38cb9e657285c23e0a1ebe8"},
+	{"decoder.int8.onnx", "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5"},
+	{"joiner.int8.onnx", "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98"},
+	{"tokens.txt", "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"},
+}
 
 // Segmenting: short pieces transcribe better and with less memory than one
 // long file (a two-minute note in one pass came out visibly worse).
@@ -182,7 +195,7 @@ func (e *Engine) Status() Status {
 	defer e.mu.Unlock()
 	st := Status{State: e.state, Error: e.errText, Progress: e.progress, Model: "Parakeet TDT 0.6B v3"}
 	if e.state == StateNotInstalled {
-		st.Download = "about 510 MB (engine about 20 MB, model 487 MB), about 700 MB on disk"
+		st.Download = "about 660 MB (engine about 20 MB, model 640 MB), about 700 MB on disk"
 	}
 	return st
 }
@@ -258,31 +271,44 @@ func (e *Engine) install() error {
 		}
 	}
 	if _, err := os.Stat(filepath.Join(e.modelDir(), ".ready")); err != nil {
-		keep := func(name string) (string, bool) {
-			base := path.Base(name)
-			for _, f := range modelFiles {
-				if base == f && path.Dir(name) == modelName {
-					return f, true
-				}
-			}
-			return "", false
-		}
-		if err := e.fetch("model", model.url, model.sha256, e.modelDir(), keep); err != nil {
+		if err := e.fetchModel(); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// fetch downloads a .tar.bz2, checks its SHA-256 before anything of it is
-// used, and extracts the files keep selects into dir.
-func (e *Engine) fetch(what, url, sum, dir string, keep func(string) (string, bool)) error {
+// fetchModel downloads the model files into a temporary folder, checks each
+// SHA-256 and only then puts them in place, so a failed download leaves
+// nothing half-installed.
+func (e *Engine) fetchModel() error {
+	dir := e.modelDir()
 	tmp := dir + ".download"
-	f, err := os.Create(tmp)
+	_ = os.RemoveAll(tmp)
+	if err := os.MkdirAll(tmp, 0o700); err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	for i, f := range modelFiles {
+		what := fmt.Sprintf("model %d/%d", i+1, len(modelFiles))
+		if err := e.download(what, modelBase+f.url, f.sha256, filepath.Join(tmp, f.url)); err != nil {
+			return err
+		}
+	}
+	if err := os.WriteFile(filepath.Join(tmp, ".ready"), []byte(modelBase+"\n"), 0o600); err != nil {
+		return err
+	}
+	_ = os.RemoveAll(dir)
+	return os.Rename(tmp, dir)
+}
+
+// download saves url to target and checks its SHA-256; on a mismatch the
+// file is removed.
+func (e *Engine) download(what, url, sum, target string) error {
+	f, err := os.Create(target)
 	if err != nil {
 		return err
 	}
-	defer os.Remove(tmp)
 	resp, err := (&http.Client{Timeout: 60 * time.Minute}).Get(url)
 	if err != nil {
 		f.Close()
@@ -297,13 +323,26 @@ func (e *Engine) fetch(what, url, sum, dir string, keep func(string) (string, bo
 	pr := &progressReader{r: resp.Body, total: resp.ContentLength, report: func(done, total int64) {
 		e.set(StateInstalling, "", fmt.Sprintf("%s %d/%d MB", what, done>>20, total>>20))
 	}}
-	if _, err := io.Copy(io.MultiWriter(f, h), pr); err != nil {
-		f.Close()
+	_, err = io.Copy(io.MultiWriter(f, h), pr)
+	f.Close()
+	if err != nil {
+		os.Remove(target)
 		return fmt.Errorf("%s download: %v", what, err)
 	}
-	f.Close()
 	if got := hex.EncodeToString(h.Sum(nil)); got != sum {
+		os.Remove(target)
 		return fmt.Errorf("%s download: checksum mismatch (got %s), nothing was installed", what, got)
+	}
+	return nil
+}
+
+// fetch downloads a .tar.bz2, checks its SHA-256 before anything of it is
+// used, and extracts the files keep selects into dir.
+func (e *Engine) fetch(what, url, sum, dir string, keep func(string) (string, bool)) error {
+	tmp := dir + ".download"
+	defer os.Remove(tmp)
+	if err := e.download(what, url, sum, tmp); err != nil {
+		return err
 	}
 
 	e.set(StateInstalling, "", what+" extracting")

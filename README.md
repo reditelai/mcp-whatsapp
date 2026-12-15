@@ -44,7 +44,7 @@ Server se propojí s tím WhatsApp účtem, kterým naskenuješ QR kód.
   server sám (`--wait`) a asistenta probudí, až mu napíšeš. Čekání nestojí
   žádné tokeny.
 - **Přepis hlasovek na text přímo v počítači.** Nic neodchází ven. Model se
-  stáhne jednou (asi 510 MB), až k tomu dáš souhlas.
+  stáhne jednou (asi 660 MB), až k tomu dáš souhlas.
 - **Změna nastavení bez nové konverzace:** asistent po úpravě `config.json`
   zavolá `wa_reload_config` a server ho načte hned.
 - **Čitelný stav:** zastaralý klient, odhlášení z telefonu, výpadek sítě

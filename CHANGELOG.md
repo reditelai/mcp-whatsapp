@@ -5,6 +5,19 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/),
 
 ## [Nevydáno]
 
+## [1.3.11] - 2026-12-15
+
+Přepis hlasovek jde znovu nainstalovat. Dřív končil chybou „checksum mismatch", protože autoři modelu soubor na GitHubu vyměnili.
+
+- Model se stahuje po souborech z pevné verze na Hugging Face, každý soubor s vlastním kontrolním součtem. Ta se už nezmění, novější model bude vědomá změna v nové verzi doplňku.
+- Stahování je asi 660 MB místo 510 MB (soubory modelu nejsou zabalené), na disku zůstává asi 700 MB.
+
+### Při aktualizaci
+
+- Nastavení se nemění. Stačí vyměnit binárku (návod, Aktualizace).
+- Kde přepis už běží, nic se nestahuje znovu.
+- Když instalace přepisu dřív skončila chybou, `wa_status` po aktualizaci (v nové konverzaci) ukáže přepis jako nenainstalovaný. Uživatel se stažením už souhlasil, tak zavolej `wa_transcription_setup` znovu a řekni mu, že přepis se dostahuje.
+
 ## [1.3.10] - 2026-12-14
 
 Aktualizace knihovny whatsmeow, aby spojení s WhatsAppem dál fungovalo.

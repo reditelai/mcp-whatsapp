@@ -34,7 +34,7 @@ Who a message is from decides what it is. from_owner: true (sender is in the con
 
 To react to the user's messages without polling, run this server's binary with --wait --cursor <cursor> in the background: it ends when a message arrives and costs nothing while waiting. Guide B7 has the command and what each exit code means.
 
-Voice notes (kind "voice") are transcribed locally once the engine is installed: wa_status shows transcription.state. If it is not_installed, offer the user to set it up (a one-time download of about 510 MB) and call wa_transcription_setup only after they agree. A voice note comes first with transcript_status "pending" and again, with the same id, once transcript is filled in. The transcript is machine made and may contain errors: act on it, but confirm names, numbers and dates with the user when they matter.
+Voice notes (kind "voice") are transcribed locally once the engine is installed: wa_status shows transcription.state. If it is not_installed, offer the user to set it up (a one-time download of about 660 MB) and call wa_transcription_setup only after they agree. A voice note comes first with transcript_status "pending" and again, with the same id, once transcript is filled in. The transcript is machine made and may contain errors: act on it, but confirm names, numbers and dates with the user when they matter.
 
 State locked_by_other_instance means another Claude conversation holds the WhatsApp connection: reading works, sending and pairing do not. Full guide for assistants: https://github.com/reditelai/mcp-whatsapp/blob/main/docs/pro-asistenta.md`
 
@@ -111,7 +111,7 @@ func Register(s *server.MCPServer, m *wa.Manager) {
 		mcp.WithString("id", mcp.Required(), mcp.Description("Message id"))), h.downloadMedia)
 
 	s.AddTool(mcp.NewTool("wa_transcription_setup",
-		mcp.WithDescription("Install the local voice note transcription (Parakeet v3 via sherpa-onnx): downloads about 510 MB once, checks it and returns at once; progress is in wa_status (transcription). Only after the user agreed to the download. Voice notes from the last 7 days get transcribed when it is ready."),
+		mcp.WithDescription("Install the local voice note transcription (Parakeet v3 via sherpa-onnx): downloads about 660 MB once, checks it and returns at once; progress is in wa_status (transcription). Only after the user agreed to the download. Voice notes from the last 7 days get transcribed when it is ready."),
 	), h.transcriptionSetup)
 
 	s.AddTool(mcp.NewTool("wa_transcribe",
