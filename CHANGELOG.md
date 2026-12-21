@@ -5,6 +5,16 @@ Formát vychází z [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/),
 
 ## [Nevydáno]
 
+## [1.3.12] - 2026-12-21
+
+Aktualizace knihovny whatsmeow, aby spojení s WhatsAppem dál fungovalo.
+
+- whatsmeow v0.0.0-20261216173742-6986d8707c02.
+
+### Při aktualizaci
+
+- Nastavení se nemění. Stačí vyměnit binárku (návod, Aktualizace).
+
 ## [1.3.11] - 2026-12-15
 
 Přepis hlasovek jde znovu nainstalovat. Dřív končil chybou „checksum mismatch", protože autoři modelu soubor na GitHubu vyměnili.
